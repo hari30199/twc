@@ -1,0 +1,20 @@
+$kind: http-request
+description: "Mock provider: marks the user verified."
+url: "{{base_url}}/v1/identity/mock"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "verified"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('Status is verified', () => pm.expect(pm.response.json().identity_status).to.eql("verified"));
+      pm.test('Marked as mock', () => pm.expect(pm.response.json().identity_is_mock).to.eql(true));
+    language: text/javascript
+order: 2000

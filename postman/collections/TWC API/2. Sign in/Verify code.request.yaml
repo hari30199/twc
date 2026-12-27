@@ -1,0 +1,23 @@
+$kind: http-request
+description: Signs in, creating the account on first use. Saves the session token for later requests.
+url: "{{base_url}}/v1/auth/otp/verify"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "phone": "{{phone}}",
+      "code": "{{otp_code}}"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.collectionVariables.set('token', pm.response.json().token);
+      pm.test('Returns the user', () => pm.expect(pm.response.json().user.phone).to.eql(pm.collectionVariables.get('phone')));
+    language: text/javascript
+order: 3000

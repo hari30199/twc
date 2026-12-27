@@ -1,0 +1,14 @@
+$kind: collection
+description: Travel With Care backend. Start the server in development mode (see backend/README.md), then run the folders in order.
+variables:
+  base_url: http://127.0.0.1:8080
+  fixed_phone: ""
+  phone: ""
+  otp_code: ""
+  token: ""
+auth:
+  - id: 19db2a07-50e9-492b-b6cc-751b7c78381c
+    type: bearer
+    name: bearer auth
+    credentials:
+      token: "{{token}}"

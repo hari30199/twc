@@ -1,0 +1,19 @@
+$kind: http-request
+description: Sets the display name, 1 to 50 characters.
+url: "{{base_url}}/v1/me"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "display_name": "Asha"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('Name is saved', () => pm.expect(pm.response.json().display_name).to.eql("Asha"));
+    language: text/javascript
+order: 2000

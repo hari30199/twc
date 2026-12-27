@@ -1,0 +1,32 @@
+$kind: http-request
+description: |-
+  Requests a sign-in code. In development the reply includes dev_code, which is saved for the next request.
+
+  Uses a random test number unless the fixed_phone variable is set. Limit: 3 codes per phone in 15 minutes.
+url: "{{base_url}}/v1/auth/otp/request"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "phone": "{{phone}}"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: beforeRequest
+    code: |-
+      const fixed = pm.collectionVariables.get('fixed_phone');
+      const random = '+9190000' + String(Math.floor(Math.random() * 100000)).padStart(5, '0');
+      pm.collectionVariables.set('phone', fixed || random);
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const code = pm.response.json().dev_code;
+      pm.test('Code has 6 digits', () => pm.expect(code).to.match(/^\d{6}$/));
+      pm.collectionVariables.set('otp_code', code);
+    language: text/javascript
+order: 1000

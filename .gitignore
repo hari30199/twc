@@ -1,0 +1,45 @@
+# System and editors
+.DS_Store
+.idea/
+*.swp
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.jks
+*.keystore
+*.mobileprovision
+local.properties
+
+# Local databases
+.dev/
+
+# Rust
+target/
+
+# Android
+.gradle/
+.kotlin/
+build/
+captures/
+
+# iOS
+DerivedData/
+xcuserdata/
+.build/
+
+# Web and admin
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Internal product requirements: this repository is public
+docs/product/*.pdf

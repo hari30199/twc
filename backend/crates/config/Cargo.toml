@@ -1,0 +1,9 @@
+[package]
+name = "twc-config"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+tokio.workspace = true
+tracing-subscriber.workspace = true
