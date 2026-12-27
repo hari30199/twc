@@ -1,3 +1,3 @@
 # OpenAPI
 
-REST API definitions go here.
+Run `backend/scripts/openapi.sh` from the repository root to regenerate [twc.json](twc.json).

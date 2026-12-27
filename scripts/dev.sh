@@ -21,6 +21,7 @@ case "$1" in
   worker) exec cargo run -p twc-worker ;;
   check)
     cargo fmt --all --check
+    cargo check --workspace
     cargo clippy --workspace --all-targets -- -D warnings
     cargo test --workspace ;;
 esac

@@ -8,7 +8,7 @@ use tokio::{
     task::JoinSet,
     time::{interval, sleep, timeout},
 };
-use twc_data::jobs::{self, Job, NewJob};
+use twc_infrastructure::jobs::{self, Job, NewJob};
 
 const POLL: Duration = Duration::from_secs(1);
 const UPKEEP: Duration = Duration::from_secs(30);

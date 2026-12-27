@@ -24,3 +24,9 @@ Set `fixed_phone` to reuse one number instead of a random one per run.
 
 To upload changes to the linked Postman workspace, edit the files in
 `postman/collections/` and run `postman workspace push` from the project root.
+
+Generate the [OpenAPI contract](../contracts/openapi/twc.json) with `backend/scripts/openapi.sh`. The contract includes development-only operations.
+
+## Administrative endpoints
+
+The [staff administration guide](../backend/docs/admin.md) covers the independent staff token and authorization policy. All administrative operations are under `/v1/admin`. See the [OpenAPI document](../contracts/openapi/twc.json) for path parameters, request bodies and examples.

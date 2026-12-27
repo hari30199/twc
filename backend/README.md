@@ -31,3 +31,26 @@ copy `.env.example` to `.env`.
 
 - [API endpoints and Postman](../docs/API.md)
 - [Backend layout and conventions](../docs/DEVELOPMENT.md)
+
+## Workspace
+
+See [account flow](docs/architecture.md) and [engineering rules](AGENTS.md).
+The shared contracts directory links to the repository-level contracts. The CI workflow runs from the repository root. The existing worker handles cleanup.
+
+With no development OTP secret the API generates a key at startup. Restarting invalidates outstanding codes. Configure the same secret for multiple API instances. Production OTP requests return 503 until delivery is implemented.
+
+From this directory, with Cargo on PATH, run the following as needed.
+
+```sh
+./scripts/openapi.sh
+cargo bench -p twc-domain --bench accounts
+BASE_URL=http://127.0.0.1:8080 k6 run benchmarks/health.js
+```
+
+For local containers copy this directory's .env.example to .env, fill POSTGRES_PASSWORD with a URL-safe random value and run `docker compose up --build`. Compose uses its own database volume and enables development mocks. The root dev script reads the separate repository-root .env.
+
+SQLx integration tests need a local PostgreSQL role with database creation rights and a disposable Redis instance. The contract test compares the generated document with the committed JSON. The OTP plan test disables sequential scans only within its test transaction to check index eligibility. Measure real workloads separately.
+
+## Staff administration
+
+See [local bootstrap, token rotation and RBAC policy](docs/admin.md). The operator tool requires an already migrated local development database.

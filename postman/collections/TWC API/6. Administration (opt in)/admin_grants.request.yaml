@@ -1,0 +1,18 @@
+$kind: http-request
+description: "List assignments including expired grants and effective permissions. Other accounts require staff.read. Set admin_operation to admin_grants to run."
+url: "{{base_url}}/v1/admin/staff/{{staff_id}}/permissions"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{staff_token}}"
+scripts:
+  - type: beforeRequest
+    code: |-
+      if (pm.environment.get('admin_operation') !== 'admin_grants' || !pm.environment.get('staff_token')) { pm.execution.skipRequest(); }
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 11000

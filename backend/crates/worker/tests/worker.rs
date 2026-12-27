@@ -1,10 +1,10 @@
 use serde_json::json;
 use sqlx::PgPool;
 use std::time::Duration;
-use twc_data::jobs::{enqueue, NewJob};
+use twc_infrastructure::jobs::{enqueue, NewJob};
 use uuid::Uuid;
 
-#[sqlx::test(migrator = "twc_data::MIGRATOR")]
+#[sqlx::test(migrator = "twc_infrastructure::MIGRATOR")]
 async fn cleans_up_and_retries_unknown_jobs(db: PgPool) {
     let user = Uuid::new_v4();
     sqlx::query("INSERT INTO users (id, phone) VALUES ($1, '+919876543210')")

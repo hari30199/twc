@@ -5,23 +5,27 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-twc-config.workspace = true
+twc-application.workspace = true
+utoipa.workspace = true
+twc-common.workspace = true
 twc-domain.workspace = true
-twc-data.workspace = true
+twc-infrastructure.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sqlx.workspace = true
 uuid.workspace = true
 chrono.workspace = true
 tokio.workspace = true
-axum = "0.8"
-tower-http = { version = "0.6", features = ["trace", "limit", "timeout", "request-id"] }
+axum.workspace = true
+
 tracing.workspace = true
-hmac = "0.12"
-sha2 = "0.10"
-hex = "0.4"
-getrandom = "0.3"
+tower-http.workspace = true
+
+tower.workspace = true
 
 [dev-dependencies]
-tower = { version = "0.5", features = ["util"] }
-http-body-util = "0.1"
+http-body-util.workspace = true
+
+[[test]]
+name = "contract"
+path = "../../tests/contract.rs"

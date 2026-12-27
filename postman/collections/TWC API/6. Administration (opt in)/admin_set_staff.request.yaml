@@ -1,0 +1,24 @@
+$kind: http-request
+description: "Disabling staff revokes their token. Re-enable and reissue locally. Super Admin only. Set admin_operation to admin_set_staff to run."
+url: "{{base_url}}/v1/admin/staff/{{staff_id}}"
+method: PATCH
+auth:
+  type: bearer
+  credentials:
+    token: "{{staff_token}}"
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {"enabled": false}
+scripts:
+  - type: beforeRequest
+    code: |-
+      if (pm.environment.get('admin_operation') !== 'admin_set_staff' || !pm.environment.get('staff_token')) { pm.execution.skipRequest(); }
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 10000

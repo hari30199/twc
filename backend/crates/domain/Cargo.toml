@@ -6,3 +6,13 @@ publish.workspace = true
 
 [dependencies]
 serde.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+
+[dev-dependencies]
+criterion.workspace = true
+
+[[bench]]
+name = "accounts"
+path = "../../benchmarks/accounts.rs"
+harness = false

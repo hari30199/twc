@@ -1,7 +1,7 @@
 use std::error::Error;
 use twc_api::{router, AppState};
-use twc_config::{init_logging, shutdown_signal, ApiConfig};
-use twc_data::cache::Cache;
+use twc_common::{init_logging, shutdown_signal, ApiConfig};
+use twc_infrastructure::cache::Cache;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
@@ -9,14 +9,14 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let env = config.common.env;
     init_logging(env);
 
-    let db = twc_data::connect(
+    let db = twc_infrastructure::connect(
         &config.common.database_url,
         config.common.db_max_connections,
     )
     .await?;
     let cache = Cache::new(&config.common.redis_url)?;
-    if let Err(e) = cache.ping().await {
-        tracing::warn!(error = %e, "Redis is unavailable, continuing without it");
+    if cache.ping().await.is_err() {
+        tracing::warn!("Redis is unavailable, continuing without it");
     }
 
     let listener = tokio::net::TcpListener::bind(&config.addr).await?;

@@ -1,5 +1,6 @@
 //! HTTP API: phone login, sessions, profile and identity checks.
 pub mod auth;
+pub mod endpoints;
 mod error;
 mod routes;
 
@@ -12,10 +13,10 @@ use tower_http::{
     timeout::TimeoutLayer,
     trace::TraceLayer,
 };
-use twc_data::cache::Cache;
+use twc_infrastructure::cache::Cache;
 
 pub use error::ApiError;
-pub use twc_config::Env;
+pub use twc_common::Env;
 
 #[derive(Clone)]
 pub struct AppState {
@@ -30,6 +31,7 @@ pub struct AppState {
 pub fn router(state: AppState) -> Router {
     routes::all(state.env)
         .with_state(state)
+        .layer(tower::limit::GlobalConcurrencyLimitLayer::new(256))
         .layer(RequestBodyLimitLayer::new(64 * 1024))
         .layer(TimeoutLayer::with_status_code(
             axum::http::StatusCode::REQUEST_TIMEOUT,
@@ -50,3 +52,9 @@ fn request_span(req: &Request) -> tracing::Span {
         .unwrap_or_default();
     tracing::info_span!("request", id, method = %req.method(), path = req.uri().path())
 }
+impl AppState {
+    fn accounts(&self) -> twc_infrastructure::accounts::Postgres<'_> {
+        twc_infrastructure::accounts::Postgres(&self.db)
+    }
+}
+pub use routes::openapi;

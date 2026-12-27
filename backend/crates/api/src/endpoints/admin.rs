@@ -1,0 +1,10 @@
+pub const ME: &str = v1!("/admin/me");
+pub const STAFF: &str = v1!("/admin/staff");
+pub const STAFF_ACCOUNT: &str = v1!("/admin/staff/{staff_id}");
+pub const GRANTS: &str = v1!("/admin/staff/{staff_id}/permissions");
+pub const ASSIGNMENT: &str = v1!("/admin/staff/{staff_id}/roles/{role_id}");
+pub const ROLES: &str = v1!("/admin/roles");
+pub const ROLE: &str = v1!("/admin/roles/{role_id}");
+pub const CLONE: &str = v1!("/admin/roles/{role_id}/clone");
+pub const PERMISSIONS: &str = v1!("/admin/permissions");
+pub const AUDIT: &str = v1!("/admin/audit");

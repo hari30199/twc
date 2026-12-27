@@ -1,32 +1,38 @@
-//! Identity verification.
-use super::profile::Me;
-use crate::{auth::AuthUser, ApiError, AppState};
-use axum::{extract::State, http::StatusCode, routing::post, Json, Router};
+//! Mock verification is available only in development.
+use super::users::Me;
+use crate::{auth::AuthUser, endpoints::identity, ApiError, AppState, Env};
+use axum::{extract::State, routing::post, Json, Router};
 use serde::Deserialize;
 use twc_domain::IdentityStatus;
+use utoipa::ToSchema;
 
-/// Mount in development only.
-pub fn mock_router() -> Router<AppState> {
-    Router::new().route("/v1/identity/mock", post(mock_identity))
+pub(super) fn router(env: Env) -> Router<AppState> {
+    match env {
+        Env::Development => Router::new().route(identity::MOCK, post(mock)),
+        Env::Production => Router::new(),
+    }
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 struct MockIdentity {
+    #[schema(value_type=String)]
     status: IdentityStatus,
 }
 
 /// Development only: stands in for a real provider's decisions.
-async fn mock_identity(
+#[utoipa::path(post,path = identity::MOCK,
+    tag="v1::identity::mock", operation_id="identity_mock",
+    request_body=MockIdentity,security(("bearer"=[])),
+    responses(
+        (status=200,body=Me),
+        (status=401,body=super::Failure),
+        (status=409,body=super::Failure)))]
+async fn mock(
     State(s): State<AppState>,
     auth: AuthUser,
     Json(body): Json<MockIdentity>,
 ) -> Result<Json<Me>, ApiError> {
-    let user = twc_data::identity::mock_identity_transition(&s.db, auth.user.id, body.status)
-        .await?
-        .ok_or(ApiError::new(
-            StatusCode::CONFLICT,
-            "invalid_transition",
-            "Identity status cannot change that way.",
-        ))?;
+    let user =
+        twc_application::users::mock_identity(&s.accounts(), &auth.user, body.status).await?;
     Ok(Json(user.into()))
 }

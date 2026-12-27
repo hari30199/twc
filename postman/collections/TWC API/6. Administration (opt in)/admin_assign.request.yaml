@@ -1,0 +1,24 @@
+$kind: http-request
+description: "Assign or replace a role expiry. Returns the staff ID. Super Admin only. Set admin_operation to admin_assign to run."
+url: "{{base_url}}/v1/admin/staff/{{staff_id}}/roles/{{role_id}}"
+method: PUT
+auth:
+  type: bearer
+  credentials:
+    token: "{{staff_token}}"
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {"expires_at": "2030-01-01T00:00:00Z"}
+scripts:
+  - type: beforeRequest
+    code: |-
+      if (pm.environment.get('admin_operation') !== 'admin_assign' || !pm.environment.get('staff_token')) { pm.execution.skipRequest(); }
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 12000

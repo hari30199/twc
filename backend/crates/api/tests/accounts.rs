@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 use sqlx::PgPool;
 use tower::ServiceExt;
 use twc_api::{auth::VerifiedUser, router, AppState, Env};
-use twc_data::cache::Cache;
+use twc_infrastructure::cache::Cache;
 
 const PHONE: &str = "+919876543210";
 
@@ -105,7 +105,7 @@ fn wrong(code: &str) -> &'static str {
     }
 }
 
-#[sqlx::test(migrator = "twc_data::MIGRATOR")]
+#[sqlx::test(migrator = "twc_infrastructure::MIGRATOR")]
 async fn login_profile_and_logout(db: PgPool) {
     let app = app(&db, Env::Development);
     let token = login(&app).await;
@@ -156,7 +156,7 @@ async fn login_profile_and_logout(db: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "twc_data::MIGRATOR")]
+#[sqlx::test(migrator = "twc_infrastructure::MIGRATOR")]
 async fn codes_are_single_use_and_expire(db: PgPool) {
     let app = app(&db, Env::Development);
     let code = request_code(&app).await;
@@ -171,7 +171,7 @@ async fn codes_are_single_use_and_expire(db: PgPool) {
     assert_eq!(verify(&app, &code).await.0, StatusCode::UNAUTHORIZED);
 }
 
-#[sqlx::test(migrator = "twc_data::MIGRATOR")]
+#[sqlx::test(migrator = "twc_infrastructure::MIGRATOR")]
 async fn parallel_guesses_lock_the_code(db: PgPool) {
     let app = app(&db, Env::Development);
     let code = request_code(&app).await;
@@ -187,7 +187,7 @@ async fn parallel_guesses_lock_the_code(db: PgPool) {
     assert_eq!(verify(&app, &code).await.0, StatusCode::UNAUTHORIZED);
 }
 
-#[sqlx::test(migrator = "twc_data::MIGRATOR")]
+#[sqlx::test(migrator = "twc_infrastructure::MIGRATOR")]
 async fn parallel_code_requests_respect_the_limit(db: PgPool) {
     let app = app(&db, Env::Development);
     let calls: Vec<_> = (0..8)
@@ -216,7 +216,7 @@ async fn parallel_code_requests_respect_the_limit(db: PgPool) {
     assert_eq!(ok, 3);
 }
 
-#[sqlx::test(migrator = "twc_data::MIGRATOR")]
+#[sqlx::test(migrator = "twc_infrastructure::MIGRATOR")]
 async fn only_verified_active_users_pass_the_guard(db: PgPool) {
     let app = app(&db, Env::Development);
     assert_eq!(
@@ -275,7 +275,7 @@ async fn only_verified_active_users_pass_the_guard(db: PgPool) {
     assert_eq!(events, 3);
 }
 
-#[sqlx::test(migrator = "twc_data::MIGRATOR")]
+#[sqlx::test(migrator = "twc_infrastructure::MIGRATOR")]
 async fn production_rejects_mocks(db: PgPool) {
     let dev = app(&db, Env::Development);
     let token = login(&dev).await;
